@@ -4,13 +4,15 @@
   const $ = id => document.getElementById(id);
   const canvas = $('world');
   const welcome = $('welcome');
+  const previewWindow = $('preview-window');
+  let previews = [], previewIndex = 0, lastPreviewFrame = 0;
   const bookDialog = $('book-dialog');
   const pauseDialog = $('pause-dialog');
   const libraryDialog = $('library-dialog');
   const supportDialog = $('support-dialog');
   const keys = new Set();
   const touchMoves = new Set();
-  const state = { started:false, active:false, nearBook:false, nearGuide:null, nearLibraryBook:null, nearSupport:null, nearProjector:false, suppressUnlock:false, dragging:false, view:'cover' };
+  const state = { started:false, active:false, nearBook:false, nearGuide:null, nearLibraryBook:null, nearSupport:null, nearProjector:false, lookingWithMouse:false, dragging:false, view:'cover' };
   let engine, scene, camera, room, projection, experience, lesson, lighting, toastTimer, lastX, lastY;
   let selectionGlow, selectedKey=null, highlightedMeshes=[], pointerTravel=0;
   const interactionRange=2.35;
@@ -51,14 +53,21 @@
   function clearInput() { keys.clear(); touchMoves.clear(); state.dragging = false; }
   function contentOpen() { return !!document.querySelector('dialog[open]:not(#pause-dialog)')||projection?.isOpen; }
   function releaseMouse() {
+    state.lookingWithMouse=false;
     if (document.pointerLockElement === canvas) {
-      state.suppressUnlock = true;
       document.exitPointerLock();
     }
   }
   function refreshUI() {
     document.body.classList.toggle('playing', state.started);
-    welcome.hidden = state.started;
+    // Keep a single scene. The same canvas fills the window during the walk.
+    if (state.started !== welcome.hidden) {
+      welcome.hidden = state.started;
+      if (state.started) document.body.prepend(canvas);
+      else previewWindow.append(canvas);
+      canvas.tabIndex = state.started ? 0 : -1;
+      resizeQuality();
+    }
     document.body.classList.toggle('overlay-open',!!document.querySelector('dialog[open]'));
     experience?.refresh(state,projection?.isOpen);
     lesson?.refreshRoute(state.active);
@@ -108,9 +117,12 @@
     if (pauseDialog.open) pauseDialog.close();
     releaseMouse();
     clearInput();
-    camera.position.set(room.spawn.x, room.spawn.y, room.spawn.z);
-    camera.rotation.set(room.spawn.pitch, room.spawn.yaw, 0);
     state.started = false;
+    clearTimeout(toastTimer);
+    $('toast').hidden = true;
+    $('map-details').hidden = true;
+    $('map-toggle').setAttribute('aria-expanded','false');
+    showPreview(0);
     state.active = false;
     refreshUI();
     $('enter').focus();
@@ -304,6 +316,7 @@
     return false;
   }
   function resizeQuality() {
+    lastPreviewFrame=0;
     const high=window.AULA_PREFS.quality==='high';
     const pixelRatio=high?Math.min(Math.max(window.devicePixelRatio||1,1.25),2):1;
     // Use higher resolution on Retina displays while bounding the GPU pixel workload.
@@ -391,8 +404,13 @@
     dialog.close();state.active=state.started;clearInput();refreshUI();
     if(state.active)canvas.focus();else $('explore-aula').focus();
   }
-  function navigate(id) {
-    if(!ready)return;
+  function positionAt(id) {
+    if (id === 'aula') {
+      const {x,y,z,pitch,yaw}=room.spawn;
+      camera.position.set(x,y,z);
+      camera.rotation.set(pitch,yaw,0);
+      return true;
+    }
     const destinations={
       libro:{position:[0,1.65,-3.65],target:room.bookPosition},
       apoyos:{position:room.diversity.approach.asArray(),target:room.diversity.position},
@@ -401,10 +419,36 @@
       escritorio:{position:[2.605,1.65,3.23],target:new BABYLON.Vector3(2.605,.832,4.105)},
       proyector:{position:[1.6,1.65,3.6],target:new BABYLON.Vector3(1.99,1.25,4.73)}
     },destination=destinations[id];
-    if(!destination||!allowed(destination.position[0],destination.position[2]))return;
+    if(!destination||!allowed(destination.position[0],destination.position[2]))return false;
+    camera.position.set(...destination.position);
+    camera.setTarget(destination.target);
+    return true;
+  }
+  function navigate(id) {
+    if(!ready || !positionAt(id))return;
     closeAllContent();releaseMouse();
-    camera.position.set(...destination.position);camera.setTarget(destination.target);
     state.started=true;state.active=true;refreshUI();canvas.focus();
+  }
+  function showPreview(index) {
+    lastPreviewFrame=0;
+    previewIndex=(index+previews.length)%previews.length;
+    const view=previews[previewIndex];
+    if(view.id==='aula'){
+      // A wider view from the back corner. Walking begins in the free aisle.
+      camera.position.set(2.18,1.72,-4.57);
+      camera.setTarget(new BABYLON.Vector3(-.5,1.03,1.75));
+    }else positionAt(view.id);
+    $('preview-place').textContent=view.title;
+    $('preview-open').setAttribute('aria-label',view.action);
+    $('preview-cover').hidden=view.id!=='aula';
+    if(ready && !window.AULA_PREFS.reduceMotion) {
+      previewWindow.animate([{opacity:.62},{opacity:1}],{duration:230,easing:'ease-out'});
+    }
+  }
+  function startAtPreview() {
+    if(!ready)return;
+    positionAt(previews[previewIndex].id);
+    enter();
   }
   function openBoard() {
     if (lesson?.at('pizarron')) lesson.open();
@@ -453,11 +497,18 @@
     selectionGlow.innerGlow=false;selectionGlow.outerGlow=true;
     selectionGlow.blurHorizontalSize=.6;selectionGlow.blurVerticalSize=.6;
     selectionGlow.isEnabled=false;
-    camera.position.set(room.spawn.x,room.spawn.y,room.spawn.z);
-    camera.rotation.set(room.spawn.pitch,room.spawn.yaw,0);
+    previews=[{id:'aula',title:'El salón',action:'Entrar al salón'},
+      ...experience.destinations.filter(d=>d.id!=='proyector')];
+    showPreview(0);
     scene.metadata={classroom:{deskRows:room.deskRows,obstacles:room.obstacles,bookPosition:room.bookPosition,libraryBooks:room.libraryBooks,diversityPosition:room.diversity.position,diversityApproach:room.diversity.approach,spawn:room.spawn}};
     let count=0;
     engine.runRenderLoop(()=>{
+      // There is no continuous movement in the entrance preview.
+      if (ready && !state.started) {
+        const now=performance.now();
+        if (now-lastPreviewFrame<120) return;
+        lastPreviewFrame=now;
+      }
       const dt=Math.min(.04,engine.getDeltaTime()/1000);
       if(state.active) { lookWithKeys(dt); move(dt); }
       room.courtyard?.update(dt,state.active&&!window.AULA_PREFS.reduceMotion&&!document.hidden,window.AULA_PREFS.quality==='fluid');
@@ -470,7 +521,8 @@
     scene.executeWhenReady(async()=>{
       try { await coverReady; } catch (_) { return; }
       ready = true;
-      $('enter').disabled=false;$('enter').innerHTML='Entrar al salón <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+      for(const id of ['enter','preview-open','preview-prev','preview-next']) $(id).disabled=false;
+      $('enter').firstElementChild.textContent='Entrar al salón';
       $('go-video').disabled=!window.AULA_VIDEO.url;
       $('go-video').hidden=!window.AULA_VIDEO.url;
       document.body.dataset.ready='true';
@@ -483,7 +535,14 @@
     window.addEventListener('resize',resizeQuality);
   }
 
-  $('enter').addEventListener('click',enter);
+  $('enter').addEventListener('click',startAtPreview);
+  $('preview-prev').addEventListener('click',()=>showPreview(previewIndex-1));
+  $('preview-next').addEventListener('click',()=>showPreview(previewIndex+1));
+  $('preview-open').addEventListener('click',()=>{
+    const id=previews[previewIndex].id;
+    if(id==='aula')startAtPreview();
+    else {navigate(id);openMaterial(id);}
+  });
   $('go-video').addEventListener('click',openProjection);
   function openWhenReady(link,open){
     link.addEventListener('click',event=>{
@@ -496,12 +555,13 @@
     openTeacherGuide();
   });
   openWhenReady($('go-book'),()=>openBook(true));
+  openWhenReady($('preview-cover'),()=>openBook(true));
   openWhenReady($('go-supports'),()=>openSupports('overview',true));
   $('close-supports').addEventListener('click',closeSupports);
   $('return-supports').addEventListener('click',closeSupports);
   supportDialog.addEventListener('cancel',e=>{e.preventDefault();closeSupports();});
   $('home').addEventListener('click',e=>{e.preventDefault();reset();});
-  $('help').addEventListener('click',()=>{if(state.started)pause();else{state.started=true;pause();}});
+  $('help').addEventListener('click',()=>{if(!ready)return;if(!state.started){positionAt(previews[previewIndex].id);state.started=true;}pause();});
   $('resume').addEventListener('click',resume);
   $('reset').addEventListener('click',reset);
   $('book-hint').addEventListener('click',openNearbyBook);
@@ -515,10 +575,12 @@
   pauseDialog.addEventListener('cancel',e=>{e.preventDefault();resume();});
   $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(_){toast('La pantalla completa no está disponible en este navegador.');}});
   document.addEventListener('pointerlockchange',()=>{
-    if(document.pointerLockElement!==canvas){
-      if(state.suppressUnlock){state.suppressUnlock=false;return;}
-      if(state.active)pause();
-    }
+    // Grant and release can both be queued when a material opens immediately.
+    // Pause only when the visitor actually lost an active mouse lock.
+    const wasLooking=state.lookingWithMouse;
+    state.lookingWithMouse=document.pointerLockElement===canvas;
+    if(state.lookingWithMouse && !state.active)releaseMouse();
+    else if(wasLooking && !state.lookingWithMouse && state.active)pause();
   });
   document.addEventListener('pointerlockerror',()=>{if(state.active)toast('Mantén presionado y arrastra para mirar alrededor.');});
   document.addEventListener('keydown',e=>{

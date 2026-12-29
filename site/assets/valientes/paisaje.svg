@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 290" preserveAspectRatio="none">
+  <defs>
+    <g id="flor">
+      <path fill="none" stroke="#fff" stroke-width="5" d="M0 0v118"/>
+      <path fill="#fff" d="M0 74q-9-23-32-22Q-24 73 0 74m0 21q6-25 33-27Q26 91 0 95"/>
+      <path fill="currentColor" d="M0 10C-18 8-31-20-18-21Q-11-22-8-14Q0-35 8-14Q16-28 23-17C27-8 12 11 0 10"/>
+    </g>
+    <g id="nopal">
+      <path d="M0 0v-161M0-116h16q21 0 21-21v-29M0-74h-17q-20 0-20-22v-31" stroke="#badd86" stroke-width="24" stroke-linecap="round" fill="none"/>
+      <path d="M0-162V-34M-37-123v25m74-61v28" stroke-linecap="round" stroke="#65994b" stroke-dasharray=".1 17" stroke-width="3" fill="none"/>
+    </g>
+  </defs>
+  <path d="M0 95Q200 42 445 142T944 158T1500 146V290H0" fill="#9cca50"/>
+  <path d="M280 290Q510 170 907 156T1500 80V290" fill="#59ad54"/>
+  <path d="M690 290Q1055 81 1500 132V290" fill="#b3d85e"/>
+  <g transform="translate(1371 170)"><use href="#nopal"/></g>
+  <path d="M0 135Q220 90 413 200T758 290H0" fill="#286c50"/>
+  <path fill="#41954f" d="M975 290q133-97 255-97q-2-47 52-40q14-39 41-11q63-68 92 0q65-52 85-12v160"/>
+  <path fill="#266d51" d="M1065 290q271-55 435-110v110"/>
+  <use href="#flor" x="91" y="70" color="#fff"/>
+  <use href="#flor" x="151" y="112" color="#ffce36"/>
+  <use href="#flor" x="1319" y="155" color="#d33249"/>
+  <use href="#flor" x="1452" y="90" color="#fff"/>
+  <use href="#flor" transform="translate(1270 186) scale(.68)" color="#ffe765"/>
+  <path d="M0 210Q135 133 351 240T853 269Q1165 173 1500 275V290H0" fill="#53a959"/>
+  <path d="M0 260Q120 177 278 241T695 277Q882 189 1090 283L1140 290H0" fill="#84bc50"/>
+</svg>

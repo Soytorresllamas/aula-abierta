@@ -1,4 +1,3 @@
-@font-face{font-family:Montserrat;src:url(assets/fonts/montserrat.ttf) format("truetype");font-weight:100 900;font-display:swap}
 :root{--blue:#07599e;--deep:#073966;--ice:#e9f7ff;--cyan:#00a6cf;--pink:#ec008c;--line:#bdddec;--display:Montserrat,sans-serif;color:#143e5f;background:#f2f8fb;font:16px/1.55 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0}button,select,a{touch-action:manipulation}button,select{font:inherit;color:inherit}a{color:var(--blue);text-underline-offset:.2em}button{cursor:pointer}
 :focus-visible{outline:3px solid #b50c72;outline-offset:3px}[hidden]{display:none!important}

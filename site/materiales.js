@@ -10,6 +10,12 @@
   function title(text){heading.textContent=text;document.title=text+' · Aula abierta';}
   function list(label,links,container=body){
     if(!links.length)return;
+    if(label && body.dataset.route==='materiales'){
+      const group=make('section');
+      group.className='resource-group';
+      container.append(group);
+      container=group;
+    }
     if(label)container.append(make('h2',label));
     const ul=make('ul');ul.className='resource-list';
     for(const a of links){const li=make('li');li.append(a);ul.append(li);}
@@ -51,7 +57,19 @@
     list('Materiales didácticos',data.materials.map(item=>itemLink('material',item)));
     list('Muestras',data.samples.map(item=>itemLink('muestra',item)));
     list('Banca de apoyos',data.supports.map(item=>itemLink('apoyo',item)));
-    list('Biblioteca de aula',data.books.map(item=>itemLink('lectura',item)));
+    const gallery=data.books.map(item=>{
+      const entry=itemLink('lectura',item);
+      const image=make('img');
+      image.alt='';
+      image.loading='lazy';
+      window.aulaCatalogue.setBookImage(image,item);
+      entry.prepend(image);
+      return entry;
+    });
+    if(gallery.length){
+      list('Biblioteca de aula',gallery);
+      body.lastElementChild.classList.add('reading-gallery');
+    }
   }
   function unavailable(){
     title('Recurso no disponible');para('Puedes consultar los materiales que están publicados en el aula.');
@@ -63,6 +81,12 @@
     if(dialog.open)dialog.close();
     body.replaceChildren();$('copied').textContent='';
     const [route,id]=location.hash.slice(1).split('/');
+    body.dataset.route=route||'materiales';
+    const mainSection=({apoyo:'apoyos',portada:'libro',papalote:'libro','doble-pagina':'libro'})[route]||route;
+    const nav=[...document.querySelectorAll('.bar a[href^="#"]')];
+    const activeLink=nav.find(a=>a.hash==='#'+mainSection)||nav.find(a=>a.hash==='#materiales');
+    nav.forEach(a=>a.removeAttribute('aria-current'));
+    activeLink?.setAttribute('aria-current','page');
     if(!route||route==='materiales')catalogue();
     else if(route==='libro')book();
     else if(route==='escritorio' && data.guides?.length){
@@ -105,7 +129,13 @@
           para(item.object);para(item.description);body.append(make('h2','Ejemplo en el aula'));para(item.example);
           body.append(make('h2','Consigna'));para(item.prompt);body.append(link('Ver este apoyo en la banca del salón','./?apoyo='+encodeURIComponent(item.id)));
         }else if(route==='lectura'){
-          para([item.author,item.grade,item.age,item.theme].filter(Boolean).join(' · '));openFile('Ver ficha del libro',item.url);
+          const cover=make('img');
+          cover.className='reading-cover';
+          cover.alt='Portada de '+item.title;
+          window.aulaCatalogue.setBookImage(cover,item);
+          body.append(cover);
+          para([item.author,item.grade,item.age,item.theme].filter(Boolean).join(' · '));
+          openFile('Ver ficha del libro',item.url);
         }else{para(item.description);openFile('Abrir archivo o enlace',item.url);}
       }
     }
