@@ -161,7 +161,32 @@ window.buildClassroom = function (scene) {
   // Teacher chair is tucked behind the desk within the front-right zone.
   box('asiento docente',2.65,.46,4.65,.45,.065,.4,charcoal);box('respaldo docente',2.65,.75,4.81,.45,.38,.05,charcoal);
   [-.18,.18].forEach(dx=>{box('pata silla docente',2.65+dx,.23,4.52,.035,.46,.035,metal);box('soporte respaldo docente',2.65+dx,.43,4.78,.035,.86,.035,metal);});obstacle(2.65,4.65,.45,.4);
-  box('cuaderno docente',2.33,.835,4.03,.26,.035,.34,rose);cylinder('vaso lápices',3.03,.91,4.15,.12,.21,teal);[-.035,0,.035].forEach((dx,i)=>{const p=cylinder('lápiz docente',3.03+dx,1.055,4.15,.012,.2,i===1?rose:yellow);p.rotation.z=dx*3;});
+  // The three printed guides share the actual desktop surface and pick targets.
+  const teacherDesk=scene.getMeshByName('mesa docente');
+  const teacherGuides={};
+  const surface=teacherDesk.position.y+teacherDesk.getBoundingInfo().boundingBox.extendSize.y;
+  const guidePositions=[[-.48,-.005,.08],[-.045,.045,-.035],[.39,-.065,-.09]];
+  window.AULA_GUIDES.forEach((guide,index)=>{
+    const [dx,dz,tilt]=guidePositions[index];
+    const x=teacherDesk.position.x+dx,z=teacherDesk.position.z+dz;
+    const width=.365,thickness=.014;
+    const material=mat('guía impresa '+guide.id,'#FFFFFF');
+    material.diffuseTexture=new B.Texture('assets/valientes/'+guide.id+'.png',scene);
+    material.diffuseTexture.anisotropicFilteringLevel=8;
+    const block=rounded('hojas de '+guide.id,x,surface+thickness/2,z,width,thickness,width,.002,page);
+    block.rotation.y=tilt;
+    const front=B.MeshBuilder.CreatePlane('ficha '+guide.id,{size:width},scene);
+    front.position.set(x,surface+thickness+.0004,z);
+    front.rotation.set(Math.PI/2,tilt,0);
+    front.material=material;
+    front.receiveShadows=true;
+    for(const mesh of [block,front]){
+      mesh.metadata={interactive:'teacher',guideId:guide.id};
+      mesh.setParent(teacherDesk);
+    }
+    teacherGuides[guide.id]=[block,front];
+  });
+  cylinder('vaso lápices',3.27,.9225,4.28,.12,.21,teal);[-.035,0,.035].forEach((dx,i)=>{const p=cylinder('lápiz docente',3.27+dx,1.055,4.28,.012,.2,i===1?rose:yellow);p.rotation.z=dx*3;});
   // Face-out books use the original catalog covers at their native aspect ratios.
   box('librero respaldo',3.84,.96,-3.8,.055,1.92,1.65,teal);
   [-4.64,-2.96].forEach(z=>rounded('librero lateral',3.67,.96,z,.39,1.92,.055,.012,wood));
@@ -228,5 +253,5 @@ window.buildClassroom = function (scene) {
   quad('lomo',[[-bw/2,-bh/2,-bd/2],[-bw/2,bh/2,-bd/2],[-bw/2,bh/2,bd/2],[-bw/2,-bh/2,bd/2]],[[.479,0],[.521,0],[.521,1],[.479,1]]);
   const edge=mat('líneas páginas','#DBD5C1');for(let i=0;i<5;i++)bookChild(box('borde páginas '+i,bw/2-.002,-.01+i*.004,0,.001,.0007,bd-.012,edge,false));
   bookMeshes.forEach(m=>{m.receiveShadows=true;if(!shadowCasters.includes(m))shadowCasters.push(m);});
-  return {writeLessonBoard,deskNodes,deskRows,geometry:{rounded},courtyard,bookRoot,bookMeshes,libraryBooks,diversity,bookPosition:bookRoot.getAbsolutePosition().clone(),obstacles,spawn:{x:0,y:1.65,z:-4.25,yaw:0,pitch:.05},shadowCasters,materials};
+  return {writeLessonBoard,deskNodes,deskRows,teacherGuides,geometry:{rounded},courtyard,bookRoot,bookMeshes,libraryBooks,diversity,bookPosition:bookRoot.getAbsolutePosition().clone(),obstacles,spawn:{x:0,y:1.65,z:-4.25,yaw:0,pitch:.05},shadowCasters,materials};
 };

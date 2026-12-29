@@ -1,9 +1,10 @@
-import {GithubCatalogue} from './github.mjs?v=spread1';
-import {emptySpread} from './catalogue.mjs?v=spread1';
+import {GithubCatalogue} from './github.mjs?v=valientes2';
+import {emptySpread} from './catalogue.mjs?v=valientes2';
 const $=id=>document.getElementById(id);
 const specs={
  spread:{label:'Doble página de Español 1',where:'Carga la actividad, elige el apoyo de la banca y marca «Visible en el aula» para publicarla en el pupitre.',fields:[['title','Título de la actividad'],['instruction','Consigna para el grupo (opcional)','area'],['url','Archivo o enlace directo (PDF, JPG, PNG o WebP)','wide'],['supportId','Apoyo de la banca','support']]},
- video:{label:'Video',where:'Se reproduce desde el proyector del salón.',fields:[['title','Título'],['url','Video de Vimeo o archivo MP4','wide']]},
+ guides:{label:'Escritorio y libro',where:'Las tres fichas del escritorio y la presentación de Español 1 se muestran también en la vista de materiales.',fields:[['title','Título','wide'],['description','Introducción','area']]},
+ video:{label:'Video',where:'Deja el enlace vacío para ocultar la reproducción. Al publicar un video, se activará el proyector.',fields:[['title','Título'],['url','Video de Vimeo o archivo MP4','wide']]},
  samples:{label:'Muestras',where:'Se consultan al abrir el libro Valientes en el pupitre.',fields:[['title','Título'],['description','Descripción','area'],['url','Enlace o archivo (opcional)','wide']]},
  materials:{label:'Materiales didácticos',where:'Se consultan en la banca de apoyos.',fields:[['title','Título'],['description','Instrucciones o descripción','area'],['url','Enlace o archivo (opcional)','wide']]},
  books:{label:'Libros',where:'Los primeros nueve títulos visibles ocupan el librero. El catálogo muestra la colección completa.',fields:[['title','Título'],['author','Autoría'],['age','Edad sugerida'],['grade','Grado'],['theme','Tema o género'],['url','Ficha del libro (opcional)'],['asset','Portada','wide']]},
@@ -75,6 +76,7 @@ $('login').onsubmit=async event=>{
 function nav(){
  $('sections').replaceChildren();
  for(const [key,s] of Object.entries(specs)){
+  if(key==='guides'&&!doc.guides)continue;
   const b=button(s.label,()=>{group=key;render();});
   b.setAttribute('aria-pressed',String(group===key));
   if(!single(key)){const n=el('span',doc[key].length);n.className='badge';b.append(n);}
@@ -123,6 +125,19 @@ function record(item,i,expanded){
   input.oninput=()=>{item[key]=input.value;if(key==='title')name.textContent=item.title||'Nuevo elemento';changed();};
   label.append(input);grid.append(label);
   if((group==='books'&&key==='asset')||(group!=='books'&&key==='url'))uploadPicker(grid,item,key,input);
+ }
+ if(group==='guides'){
+  const location=el('span',item.id==='libro'?'Libro de Español 1':'Escritorio');
+  location.className='item-status';summary.append(location);
+  item.sections.forEach((section,index)=>{
+   const heading=el('label','Encabezado '+(index+1)),text=el('label','Texto '+(index+1));
+   heading.className=text.className='field wide';
+   const title=el('input'),copy=el('textarea');
+   title.value=section.heading;copy.value=section.text;
+   title.oninput=()=>{section.heading=title.value;changed();};
+   copy.oninput=()=>{section.text=copy.value;changed();};
+   heading.append(title);text.append(copy);grid.append(heading,text);
+  });
  }
  if(group==='spread'){
   const label=el('label'),visible=el('input');visible.type='checkbox';visible.checked=item.visible;

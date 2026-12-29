@@ -18,17 +18,19 @@
   <script defer src="diversity.js?v=20261124-10"></script>
   <script defer src="exterior.js?v=20261124-10"></script>
   <script defer src="poster.js?v=20261124-10"></script>
-  <script defer src="world.js?v=pages-1"></script>
+  <script defer src="guides.js?v=1"></script>
+  <script defer src="world.js?v=guias1"></script>
   <script defer src="realism.js?v=20261124-10"></script>
-  <script defer src="projector.js?v=20261124-10"></script>
+  <script defer src="projector.js?v=guias1"></script>
   <script defer src="ambience.js?v=20261124-10"></script>
   <script defer src="story-board.js?v=1"></script>
-  <script defer src="experience.js?v=20261126"></script>
+  <script defer src="experience.js?v=guias1"></script>
   <script defer src="spread.js?v=1"></script>
   <link rel="stylesheet" href="spread.css?v=1">
   <link rel="stylesheet" href="papalote.css?v=20261126">
   <script defer src="papalote.js?v=20261126"></script>
-  <script defer src="app.js?v=20261126"></script>
+  <link rel="stylesheet" href="guides.css?v=1">
+  <script defer src="app.js?v=guias1"></script>
 </head>
 <body>
   <canvas id="world" tabindex="0" aria-describedby="poster-description" aria-label="Aula de primaria en tres dimensiones. Mira con W A S D o el mouse y camina con las flechas."></canvas>
@@ -57,7 +59,8 @@
       <a id="go-book" class="text-button" href="materiales.html#libro">Abrir el libro</a>
     </div>
     <div class="welcome-links"><a class="text-button bench-shortcut" href="materiales.html#materiales">Ver materiales</a>
-    <button id="go-video" class="text-button video-shortcut" disabled>Ver video de Valientes</button>
+    <a id="go-teacher" class="text-button bench-shortcut" href="materiales.html#escritorio">Escritorio del maestro</a>
+    <button id="go-video" class="text-button video-shortcut" disabled hidden>Ver video de Valientes</button>
     <a id="go-supports" href="materiales.html#apoyos" class="text-button bench-shortcut">Conocer la banca de apoyos <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
     </div>
   </main>
@@ -95,18 +98,29 @@
   </footer>
   <div id="touch-controls" hidden aria-label="Controles táctiles"><button data-move="forward" aria-label="Avanzar"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button data-move="left" aria-label="Izquierda"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button data-move="back" aria-label="Retroceder"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button data-move="right" aria-label="Derecha"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div>
 
+  <dialog id="teacher-dialog" class="panel-dialog" aria-labelledby="teacher-title">
+    <button class="close-button" data-close-panel="teacher-dialog" aria-label="Cerrar escritorio">×</button>
+    <h2 id="teacher-title">Escritorio del maestro</h2>
+    <div class="teacher-guides" id="desk-guides"></div>
+    <div class="guide-footer">
+      <a id="teacher-link" href="materiales.html#escritorio" target="_blank" rel="noopener">Abrir ficha para compartir</a>
+      <button class="button primary" data-close-panel="teacher-dialog">Volver al salón</button>
+    </div>
+  </dialog>
+
   <dialog id="book-dialog" aria-labelledby="book-title">
     <button id="close-book" class="close-button" aria-label="Cerrar libro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="book-art" id="book-art"><div class="cover-frame"><img src="assets/valientes-espanol-1-cubierta.jpg" alt="Portada original de Valientes Español 1, con un niño, un ave y un papalote."></div></div>
     <div class="book-info">
       
-      <h2 id="book-title">Una vida<br>por descubrir.</h2>
+      <h2 id="book-title">Aprender es de Valientes</h2>
       <p class="book-subtitle">Valientes <span>Español 1</span></p>
-      <p class="book-description">Un niño, un ave y un papalote.<br>Una portada que invita a imaginar.</p>
+      <p class="book-description">Descubre la comprensión lectora y la expresión escrita en Español 1.</p>
       <button id="open-spread" class="button lesson-primary" hidden>Abrir doble página</button>
       <nav class="book-tabs" aria-label="Vistas del libro"><button data-view="cover" aria-pressed="true">Portada</button><button data-view="full" aria-pressed="false">Cubierta completa</button><button data-view="activity" aria-pressed="false">Actividad</button></nav>
       <section id="activity" hidden><h3>Inventa una pequeña historia</h3><ol><li>Elige un personaje de la portada.</li><li>Imagina a dónde viaja y qué encuentra.</li><li>Cuenta su aventura en tres frases.</li></ol><p>Actividad de demostración creada para este recorrido.</p></section>
-      <p id="cover-note" class="cover-note">Sigue el hilo del papalote hasta la mano del niño.</p>
+      <p id="cover-note" class="cover-note" hidden>Observa la portada, el lomo y la contraportada.</p>
+      <div id="book-notes" class="book-notes"></div>
       <label class="choice kite-walk"><input id="lesson-walk" type="checkbox"> Caminar entre las estaciones</label>
       <button id="lesson-start" class="button lesson-primary">La historia del papalote</button>
       <section class="aula-materials" id="book-samples" aria-labelledby="samples-title" hidden><h3 id="samples-title">Materiales de muestra</h3><ul></ul></section>
@@ -192,7 +206,7 @@
     <h2 id="lesson-title" tabindex="-1">La historia del papalote</h2>
     <div id="lesson-content"></div>
   </dialog>
-  <dialog id="pause-dialog" aria-labelledby="pause-title"><h2 id="pause-title">Controles del aula</h2><p>Mira arriba y abajo con <b>W / S</b>; gira a izquierda y derecha con <b>A / D</b>. Camina con las <b>flechas</b>.</p><p>También puedes mirar con el mouse. Si el cursor queda visible, mantén presionado y arrastra sobre el aula.</p><p>Apunta con la mira a un libro, los apoyos, el pizarrón o el proyector. También puedes abrir los materiales desde «Explorar aula». El contorno azul indica la selección; pulsa <b>E</b> para explorarla. <b>Escape</b> libera el cursor y pausa el recorrido. Con <b>M</b> abres el mapa y eliges un destino.</p><div class="pause-actions"><button id="resume" class="button primary">Continuar <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button id="reset" class="text-button">Volver a la entrada</button></div></dialog>
+  <dialog id="pause-dialog" aria-labelledby="pause-title"><h2 id="pause-title">Controles del aula</h2><p>Mira arriba y abajo con <b>W / S</b>; gira a izquierda y derecha con <b>A / D</b>. Camina con las <b>flechas</b>.</p><p>También puedes mirar con el mouse. Si el cursor queda visible, mantén presionado y arrastra sobre el aula.</p><p>Apunta con la mira a un libro, una ficha del escritorio del maestro, los apoyos o el pizarrón. También puedes abrir los materiales desde «Explorar aula». El contorno azul indica la selección. Pulsa <b>E</b> para explorarla. <b>Escape</b> libera el cursor y pausa el recorrido. Con <b>M</b> abres el mapa y eliges un destino.</p><div class="pause-actions"><button id="resume" class="button primary">Continuar <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button id="reset" class="text-button">Volver a la entrada</button></div></dialog>
   <div id="error" hidden role="alert"><h2>El aula necesita gráficos 3D</h2><p id="error-text">Prueba un navegador con WebGL habilitado y vuelve a cargar el aula.</p><a href="materiales.html#materiales" class="text-button">Ver materiales</a> <button onclick="location.reload()" class="button primary">Reintentar</button></div>
   <script>window.addEventListener('error',function(e){if(!window.aulaStarted){document.getElementById('error').hidden=false;document.getElementById('error-text').textContent='No se pudo preparar el aula. Comprueba tu conexión y vuelve a cargar la página.';}});</script>
 </body>

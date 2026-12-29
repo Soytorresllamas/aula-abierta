@@ -10,7 +10,7 @@
   const supportDialog = $('support-dialog');
   const keys = new Set();
   const touchMoves = new Set();
-  const state = { started:false, active:false, nearBook:false, nearLibraryBook:null, nearSupport:null, nearProjector:false, suppressUnlock:false, dragging:false, view:'cover' };
+  const state = { started:false, active:false, nearBook:false, nearGuide:null, nearLibraryBook:null, nearSupport:null, nearProjector:false, suppressUnlock:false, dragging:false, view:'cover' };
   let engine, scene, camera, room, projection, experience, lesson, lighting, toastTimer, lastX, lastY;
   let selectionGlow, selectedKey=null, highlightedMeshes=[], pointerTravel=0;
   const interactionRange=2.35;
@@ -119,7 +119,8 @@
     state.view = view;
     $('book-art').classList.toggle('full', view === 'full');
     $('activity').hidden = view !== 'activity';
-    $('cover-note').hidden = view === 'activity';
+    $('cover-note').hidden = view !== 'full';
+    $('book-notes').hidden = view !== 'cover';
     document.querySelectorAll('[data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
     $('book-art').querySelector('img').alt = view === 'full' ? 'Cubierta original completa: contraportada, lomo y portada de Valientes Español 1.' : 'Portada original de Valientes Español 1, con un niño, un ave y un papalote.';
   }
@@ -150,6 +151,7 @@
     releaseMouse();
     setBookView('cover');
     bookDialog.showModal();
+    bookDialog.scrollTop=0;
     refreshUI();
     if(spread)openSpread();
   }
@@ -169,13 +171,34 @@
     state.started=true; state.active=false; clearInput(); releaseMouse();
     projection.open(); refreshUI();
   }
+  function openTeacherGuide(id='ideas') {
+    const dialog=$('teacher-dialog');
+    const host=$('desk-guides');
+    const update=choice=>{
+      window.valientesGuides.desk(host,window.AULA_GUIDES,choice,update);
+      $('teacher-link').href='materiales.html#escritorio/'+choice;
+      if(dialog.open)host.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      dialog.scrollTop=0;
+    };
+    update(id);
+    openOverlay(dialog);
+  }
   function updateBookHint() {
     const book=state.nearLibraryBook;
     const support=state.nearSupport;
-    $('book-hint').hidden=!(state.active&&(state.nearBook||book||support||state.nearProjector||state.nearBoard));
-    $('reticle').classList.toggle('on-object',state.active&&!!(state.nearBook||book||support||state.nearProjector||state.nearBoard));
-    const title=(state.nearBoard && lesson?.at('pizarron')) || (support && lesson?.at('apoyos')) ? 'La historia del papalote' :state.nearBoard?'Inventamos una historia':state.nearProjector?window.AULA_VIDEO.title:support?support.object:book?book.title:'Valientes · Español 1';
-    const action=state.nearBoard?'Crear una historia':state.nearProjector?'Encender proyector':support?'Explorar apoyos':'Examinar libro';
+    const guide=state.nearGuide;
+    const selected=state.active&&!!(state.nearBook||book||guide||support||state.nearProjector||state.nearBoard);
+    $('book-hint').hidden=!selected;
+    $('reticle').classList.toggle('on-object',selected);
+    if(!selected)return;
+    const inLesson=(state.nearBoard && lesson?.at('pizarron')) || (support && lesson?.at('apoyos'));
+    let title=guide?.title||support?.object||book?.title||'Valientes · Español 1';
+    let action='Examinar libro';
+    if(state.nearBoard){title='Inventamos una historia';action='Crear una historia';}
+    if(state.nearProjector){title=window.AULA_VIDEO.title;action='Encender proyector';}
+    if(support)action='Explorar apoyos';
+    if(guide)action='Abrir ficha del maestro';
+    if(inLesson)title='La historia del papalote';
     if($('hint-action').textContent!==action)$('hint-action').textContent=action;
     if($('book-hint-title').textContent!==title)$('book-hint-title').textContent=title;
   }
@@ -196,10 +219,17 @@
     state.nearBook=kind==='book';
     state.nearLibraryBook=kind==='library'?window.AULA_LIBRARY.find(b=>b.id===mesh.metadata.libraryId):null;
     state.nearSupport=kind==='support'?(mesh.metadata.supportId==='overview'?{id:'overview',object:'Banca de apoyos'}:window.AULA_SUPPORTS.find(s=>s.id===mesh.metadata.supportId)):null;
-    const key=state.nearBoard?'board':state.nearProjector?'projector-'+mesh.uniqueId:state.nearBook?'book':state.nearLibraryBook?'library-'+state.nearLibraryBook.id:state.nearSupport?'support-'+state.nearSupport.id:null;
+    state.nearGuide=kind==='teacher'?window.AULA_GUIDES.find(item=>item.id===mesh.metadata.guideId):null;
+    const key=state.nearGuide?'teacher-'+state.nearGuide.id:
+      state.nearBoard?'board':state.nearProjector?'projector-'+mesh.uniqueId:
+      state.nearBook?'book':state.nearLibraryBook?'library-'+state.nearLibraryBook.id:
+      state.nearSupport?'support-'+state.nearSupport.id:null;
     if(key!==selectedKey) {
       highlightedMeshes.forEach(m=>selectionGlow.removeMesh(m));
-      highlightedMeshes=state.nearBoard?[mesh]:state.nearProjector?[mesh]:state.nearBook?room.bookMeshes:state.nearLibraryBook?[mesh]:state.nearSupport?room.diversity.groups[state.nearSupport.id]:[];
+      if(state.nearGuide)highlightedMeshes=room.teacherGuides[state.nearGuide.id];
+      else if(state.nearBook)highlightedMeshes=room.bookMeshes;
+      else if(state.nearSupport)highlightedMeshes=room.diversity.groups[state.nearSupport.id];
+      else highlightedMeshes=key?[mesh]:[];
       highlightedMeshes.forEach(m=>selectionGlow.addMesh(m,BABYLON.Color3.FromHexString('#72CDF2')));
       selectionGlow.isEnabled=!!key;
       selectedKey=key;
@@ -265,6 +295,7 @@
   function openNearbyBook() {
     // Recheck on the action itself, including when invoked from the hint button.
     updateSelection();
+    if(state.nearGuide){openTeacherGuide(state.nearGuide.id);return true;}
     if(state.nearBoard){openBoard();return true;}
     if(state.nearProjector){openProjection();return true;}
     if(state.nearSupport){openSupports(state.nearSupport.id);return true;}
@@ -336,7 +367,10 @@
     ctx.fillStyle='#07599e';ctx.fillRect(px(.74),py(-3.04),.33*sx,.44*sz);
     ctx.fillStyle='#ec008c';ctx.fillRect(px(-3.15),py(4.5),1.4*sx,.8*sz);
     ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    for(const [label,x,z] of [['L',.9,-3.25],['A',-2.45,4.1],['B',3.5,-3.8],['P',-.45,4.7],['V',1.99,4.7]]){ctx.fillStyle='#07599e';ctx.beginPath();ctx.arc(px(x),py(z),11,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.fillText(label,px(x),py(z));}
+    const markers=[['L',.9,-3.25],['A',-2.45,4.1],['B',3.5,-3.8],['P',-.45,4.7]];
+    if(window.AULA_GUIDES.length)markers.push(['E',2.65,4.06]);
+    if(window.AULA_VIDEO.url)markers.push(['V',1.99,4.7]);
+    for(const [label,x,z] of markers){ctx.fillStyle='#07599e';ctx.beginPath();ctx.arc(px(x),py(z),11,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.fillText(label,px(x),py(z));}
     ctx.save();ctx.translate(px(camera.position.x),py(camera.position.z));ctx.rotate(camera.rotation.y);
     ctx.fillStyle='#ec008c28';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,32,-Math.PI*.7,-Math.PI*.3);ctx.closePath();ctx.fill();
     ctx.fillStyle='#bb006c';ctx.beginPath();ctx.arc(0,0,5.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();ctx.restore();
@@ -364,6 +398,7 @@
       apoyos:{position:room.diversity.approach.asArray(),target:room.diversity.position},
       biblioteca:{position:[2.7,1.65,-4.6],target:new BABYLON.Vector3(3.544,.935,-3.8)},
       pizarron:{position:[0,1.65,3.6],target:new BABYLON.Vector3(-.45,1.96,4.798)},
+      escritorio:{position:[2.605,1.65,3.23],target:new BABYLON.Vector3(2.605,.832,4.105)},
       proyector:{position:[1.6,1.65,3.6],target:new BABYLON.Vector3(1.99,1.25,4.73)}
     },destination=destinations[id];
     if(!destination||!allowed(destination.position[0],destination.position[2]))return;
@@ -380,6 +415,7 @@
     else if(id==='apoyos')openSupports('overview',true);
     else if(id==='biblioteca')openOverlay($('catalogue-dialog'));
     else if(id==='pizarron')openBoard();
+    else if(id==='escritorio')openTeacherGuide();
     else if(id==='proyector')openProjection();
   }
 
@@ -455,6 +491,10 @@
       event.preventDefault();open();
     });
   }
+  openWhenReady($('go-teacher'),()=>{
+    navigate('escritorio');
+    openTeacherGuide();
+  });
   openWhenReady($('go-book'),()=>openBook(true));
   openWhenReady($('go-supports'),()=>openSupports('overview',true));
   $('close-supports').addEventListener('click',closeSupports);
@@ -493,7 +533,7 @@
       return;
     }
     if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();keys.add(e.code);}
-    if(e.code==='KeyE'&&!e.repeat){e.preventDefault();if(!openNearbyBook())toast('Acércate y apunta a un libro, un apoyo, el pizarrón o el control del proyector junto al pizarrón.');}
+    if(e.code==='KeyE'&&!e.repeat){e.preventDefault();if(!openNearbyBook())toast('Apunta al libro, a una ficha del escritorio, a la banca de apoyos o al pizarrón.');}
   });
   document.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',()=>{clearInput();if(state.active)pause();});
@@ -527,6 +567,15 @@
   });
   function applyContent(data) {
     window.AULA_LIBRARY=data.books;
+    const guides=data.guides||[];
+    window.AULA_GUIDES=guides.filter(item=>item.id!=='libro');
+    $('go-teacher').hidden=!window.AULA_GUIDES.length;
+    const bookGuide=guides.find(item=>item.id==='libro');
+    if(bookGuide){
+      $('book-title').textContent=bookGuide.title;
+      bookDialog.querySelector('.book-description').textContent=bookGuide.description;
+      window.valientesGuides.bookNotes($('book-notes'),bookGuide);
+    }
     window.AULA_SUPPORTS=data.supports;
     spread=data.spread?.visible?data.spread:null;
     supportForSpread=data.supports.find(item=>item.id===spread?.supportId);

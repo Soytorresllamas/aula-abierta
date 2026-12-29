@@ -81,18 +81,21 @@ window.createClassroomProjector = function(scene, camera, engine, onClose, room,
   const face = box('superficie de proyección',width,height,.006,[x,top-height/2,z-.017],screenMat);
   const bar = box('contrapeso de la pantalla',width+.16,.035,.05,[x,top,z],metal);
   [screen,face,bar].forEach(m=>{m.isPickable=false;m.setEnabled(false);});
-  // The button occupies the gap between the whiteboard and the calendar.
-  box('marco del control de proyección',.21,.27,.035,[1.99,1.25,4.765],ivory,true);
-  const button = box('control del proyector',.17,.21,.014,[1.99,1.25,4.74],dark,true);
-  const label = new B.DynamicTexture('símbolo de proyección',{width:256,height:320},scene,false);
-  const ctx=label.getContext();ctx.fillStyle='#07599e';ctx.fillRect(0,0,256,320);
-  ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.strokeRect(47,55,162,100);
-  ctx.beginPath();ctx.moveTo(128,155);ctx.lineTo(128,193);ctx.moveTo(90,193);ctx.lineTo(166,193);ctx.stroke();
-  ctx.fillStyle='#ffe000';ctx.beginPath();ctx.moveTo(108,78);ctx.lineTo(108,134);ctx.lineTo(153,106);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='bold 29px sans-serif';ctx.textAlign='center';ctx.fillText('VIDEO',128,253);label.update();
-  const labelMat=new B.StandardMaterial('control azul Valientes',scene);labelMat.diffuseTexture=label;labelMat.specularColor=B.Color3.Black();labelMat.emissiveColor=new B.Color3(.12,.12,.12);
-  const labelPlane=B.MeshBuilder.CreatePlane('botón de video Valientes',{width:.168,height:.208},scene);
-  labelPlane.position.set(1.99,1.25,4.731);labelPlane.material=labelMat;labelPlane.metadata={interactive:'projector'};interactive.push(labelPlane);
+  let button=null;
+  if(source){
+    // The button occupies the gap between the whiteboard and the calendar.
+    box('marco del control de proyección',.21,.27,.035,[1.99,1.25,4.765],ivory,true);
+    button = box('control del proyector',.17,.21,.014,[1.99,1.25,4.74],dark,true);
+    const label = new B.DynamicTexture('símbolo de proyección',{width:256,height:320},scene,false);
+    const ctx=label.getContext();ctx.fillStyle='#07599e';ctx.fillRect(0,0,256,320);
+    ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.strokeRect(47,55,162,100);
+    ctx.beginPath();ctx.moveTo(128,155);ctx.lineTo(128,193);ctx.moveTo(90,193);ctx.lineTo(166,193);ctx.stroke();
+    ctx.fillStyle='#ffe000';ctx.beginPath();ctx.moveTo(108,78);ctx.lineTo(108,134);ctx.lineTo(153,106);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 29px sans-serif';ctx.textAlign='center';ctx.fillText('VIDEO',128,253);label.update();
+    const labelMat=new B.StandardMaterial('control azul Valientes',scene);labelMat.diffuseTexture=label;labelMat.specularColor=B.Color3.Black();labelMat.emissiveColor=new B.Color3(.12,.12,.12);
+    const labelPlane=B.MeshBuilder.CreatePlane('botón de video Valientes',{width:.168,height:.208},scene);
+    labelPlane.position.set(1.99,1.25,4.731);labelPlane.material=labelMat;labelPlane.metadata={interactive:'projector'};interactive.push(labelPlane);
+  }
   const lightBeamMat=new B.StandardMaterial('haz tenue del proyector',scene);
   lightBeamMat.diffuseColor=B.Color3.Black();lightBeamMat.emissiveColor=new B.Color3(.5,.68,.85);lightBeamMat.alpha=.035;lightBeamMat.backFaceCulling=false;lightBeamMat.disableLighting=true;lightBeamMat.disableDepthWrite=true;
   const beam=B.MeshBuilder.CreateCylinder('haz de proyección',{height:3.9,diameterTop:.03,diameterBottom:1.2,tessellation:32,cap:0},scene);

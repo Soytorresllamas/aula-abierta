@@ -1,4 +1,4 @@
-import {validate, publicCatalogue, kindOf, mediaFiles} from './catalogue.mjs?v=spread1';
+import {validate, publicCatalogue, kindOf, mediaFiles} from './catalogue.mjs?v=valientes2';
 
 const privateRepo='aula-abierta-valientes', publicRepo='aula-abierta';
 const api='https://api.github.com/repos/Soytorresllamas/';

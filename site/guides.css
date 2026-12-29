@@ -1,0 +1,66 @@
+#teacher-dialog{width:min(960px,94vw);max-height:91dvh;padding:0;overflow:auto}
+#teacher-dialog h2{padding:22px 70px 22px 30px;font:760 clamp(1.25rem,2.4vw,1.8rem)/1.25 var(--display);margin:0;color:#fff;background:#073966}
+#teacher-dialog .close-button{top:16px;right:18px;font-size:25px;background:#fff;color:#073966}
+.teacher-guides{display:grid;grid-template-columns:minmax(225px,32%) minmax(0,1fr);align-items:stretch;overflow:hidden;overflow-wrap:anywhere}
+.guide-rail{background:#ffd400;display:flex;flex-direction:column;justify-content:space-between}
+.guide-rail img{display:block;width:100%;height:auto;align-self:end}
+.guide-choices{display:grid;gap:5px;padding:21px 15px 12px}
+.guide-choices button{background:transparent;color:#082d5c;border:none;cursor:pointer;padding:14px 16px;text-align:left;font:700 .97rem/1.35 var(--display);border-radius:8px}
+.guide-choices button:hover{background:#ffe868}
+.guide-choices button[aria-pressed=true]{background:#073966;color:white}
+.guide-copy{min-width:0;padding:clamp(20px,3vw,36px);color:var(--ink,#143e5f)}
+.guide-copy h3,#teacher-dialog .guide-copy h3{font:770 clamp(1.45rem,2.8vw,2rem)/1.12 var(--display);color:#07599e;letter-spacing:-.04em;margin:0 0 14px}
+.guide-copy>p,#teacher-dialog .guide-copy>p{font-size:1rem;line-height:1.5;margin:0 0 18px}
+.guide-sections{list-style:none;margin:0 0 20px;padding:0;counter-reset:idea}
+.guide-sections li{position:relative;margin:0;padding:11px 0;border-top:1px solid #d4e6ee}
+.guide-sections h4{font:730 1rem/1.35 var(--display);margin:0 0 4px;color:#073966}
+.guide-sections p,#teacher-dialog .guide-sections p{margin:0;font-size:.96rem;line-height:1.5}
+ol.guide-sections li{counter-increment:idea;padding-left:44px}
+ol.guide-sections li::before{content:counter(idea);position:absolute;background:#c10071;color:white;font:750 1rem/30px var(--display);text-align:center;left:0;top:12px;width:30px;border-radius:50%}
+[data-guide=curriculo] li{padding-left:16px}
+[data-guide=curriculo] li::before{content:"";position:absolute;left:0;inset-block:13px;width:5px;background:#0b95c9;border-radius:5px}
+[data-guide=curriculo] li:nth-child(2)::before{background:#f36e26}
+[data-guide=curriculo] li:nth-child(3)::before{background:#2baa53}
+[data-guide=curriculo] li:nth-child(4)::before{background:#8d56a5}
+.guide-copy a,.guide-footer a{color:#07599e;font-size:.93rem;text-underline-offset:4px;font-weight:650}
+.guide-footer{padding:14px 26px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #d4e6ee}
+#resource-body .teacher-guides{border-radius:10px;border:1px solid #d4e6ee}
+#book-dialog{width:min(980px,94vw)}
+#book-dialog .book-info{min-width:0;padding:42px 35px 28px;overflow-wrap:anywhere}
+#book-dialog .book-info h2{margin:0 36px 9px 0;letter-spacing:-.04em;line-height:1.07}
+#book-dialog .book-description{margin:12px 0;line-height:1.5}
+#book-dialog .book-subtitle{margin:12px 0}
+#book-dialog .book-tabs{margin-top:14px;gap:8px 16px;flex-wrap:wrap}
+#book-dialog .cover-note{margin:10px 0;font-size:.93rem}
+#book-dialog .book-art{min-height:420px}
+#book-dialog .cover-frame{max-width:315px}
+#book-dialog .full .cover-frame{max-width:100%}
+.lesson-note{border-top:1px solid #bdddec;color:#143e5f}
+.lesson-note summary{cursor:pointer;color:#07599e;padding:11px 0;font:700 .98rem/1.35 var(--display)}
+.lesson-note p{margin:0 0 12px;font-size:.97rem;line-height:1.5}
+#book-dialog .kite-walk{min-height:30px;margin-top:10px}
+#book-dialog #lesson-start{margin-top:8px}
+#book-dialog .return-button{margin-top:10px}
+#book-dialog .book-notes{margin-top:12px}
+#book-dialog .book-notes:last-child{margin-bottom:12px}
+#resource-body .book-notes{margin-top:24px}
+.book-overview h2{margin-top:0}
+.book-overview{flex:1}
+@media(min-width:721px){
+  #book-dialog .book-art{position:sticky;top:0;min-height:0;height:100%;max-height:90dvh;align-self:start}
+}
+@media(max-width:720px){
+  .teacher-guides{display:block}
+  .guide-rail img{display:none}
+  .guide-choices{display:flex;gap:2px;padding:10px 8px}
+  .guide-choices button{padding:9px 6px;flex:1;font-size:.8rem;text-align:center;min-width:0}
+  .guide-footer{padding:13px 18px}
+  #teacher-dialog h2{padding:21px 56px 21px 18px}
+  #teacher-dialog .close-button{top:12px;right:12px}
+  #book-dialog .book-info{padding:22px}
+  #book-dialog .book-info h2{font-size:1.65rem;margin-right:0}
+  #book-dialog .book-art{min-height:0;height:215px;padding:20px 45px}
+  #book-dialog .book-art.full{padding:10px}
+  #book-dialog .book-tabs{gap:0 12px}
+  #book-dialog .book-tabs button{font-size:.85rem}
+}

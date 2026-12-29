@@ -28,7 +28,16 @@
     const links=[];
     if(data.spread?.visible)links.push(link('Abrir doble página · '+data.spread.title,'#doble-pagina'));
     links.push(link('La historia del papalote','#papalote'),link('Inventa una pequeña historia','#portada'));
-    list('',links,intro);
+    const overview=make('div');overview.className='book-overview';
+    const guide=data.guides?.find(item=>item.id==='libro');
+    if(guide){
+      overview.append(make('h2',guide.title),make('p',guide.description));
+      const notes=make('div');notes.className='book-notes';
+      window.valientesGuides.bookNotes(notes,guide);
+      overview.append(notes);
+    }
+    list('',links,overview);
+    intro.append(overview);
     list('Materiales de muestra',data.samples.map(item=>itemLink('muestra',item)));
   }
   function catalogue(){
@@ -37,6 +46,8 @@
     if(data.spread?.visible)activities.push(link(data.spread.title,'#doble-pagina'));
     activities.push(link('La historia del papalote','#papalote'),link('Inventamos una historia','#pizarron'));
     list('Actividades',activities);
+    const guides=(data.guides||[]).filter(item=>item.id!=='libro');
+    list('Escritorio del maestro',guides.map(item=>itemLink('escritorio',item)));
     list('Materiales didácticos',data.materials.map(item=>itemLink('material',item)));
     list('Muestras',data.samples.map(item=>itemLink('muestra',item)));
     list('Banca de apoyos',data.supports.map(item=>itemLink('apoyo',item)));
@@ -54,6 +65,12 @@
     const [route,id]=location.hash.slice(1).split('/');
     if(!route||route==='materiales')catalogue();
     else if(route==='libro')book();
+    else if(route==='escritorio' && data.guides?.length){
+      title('Escritorio del maestro');
+      const desk=make('div');desk.className='teacher-guides';
+      window.valientesGuides.desk(desk,data.guides,id,choice=>{location.hash='escritorio/'+choice;});
+      body.append(desk);
+    }
     else if(route==='apoyos'){
       title('Banca de apoyos');
       list('',data.supports.map(item=>link(item.object+' · '+item.title,'#apoyo/'+encodeURIComponent(item.id))));

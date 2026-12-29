@@ -7,13 +7,13 @@
   applyPrefs();
   window.createAulaExperience=function(api){
     const destinations=[
-      {id:'libro',mark:'L',title:'Libro Valientes',description:'Observa la portada y descubre una actividad.',action:'Abrir libro'},
+      {id:'libro',mark:'L',title:'Libro Valientes',description:'Descubre cómo se trabaja una lección de Español 1.',action:'Abrir libro'},
       {id:'apoyos',mark:'A',title:'Banca de apoyos',description:'Prueba distintas formas de aprender.',action:'Probar apoyos'},
       {id:'biblioteca',mark:'B',title:'Biblioteca',description:'Encuentra una lectura por tema o autor.',action:'Ver libros'},
       {id:'pizarron',mark:'P',title:'Pizarrón',description:'Construye el inicio de una historia.',action:'Crear historia'},
-      {id:'proyector',mark:'V',title:'Proyector',description:'Conoce Valientes en video.',action:'Ver video'}
     ];
-    if (!window.AULA_VIDEO.url) destinations.pop();
+    if(window.AULA_GUIDES.length)destinations.push({id:'escritorio',mark:'E',title:'Escritorio del maestro',description:'Consulta las ideas para enseñar, el currículo y la planeación.',action:'Ver fichas'});
+    if(window.AULA_VIDEO.url)destinations.push({id:'proyector',mark:'V',title:'Proyector',description:'Conoce Valientes en video.',action:'Ver video'});
     let tour=-1,activeState={active:false},projecting=false,currentSupport='lectura';
     const ambience=window.aulaAmbience=window.createPatioAmbience();
     function button(text,handler,cls=''){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.addEventListener('click',handler);return b;}
@@ -52,7 +52,7 @@
     $('look-sensitivity').value=prefs.sensitivity*100;$('sensitivity-value').textContent=Math.round(prefs.sensitivity*100)+' %';
     $('look-sensitivity').addEventListener('input',()=>{prefs.sensitivity=+$('look-sensitivity').value/100;$('sensitivity-value').textContent=$('look-sensitivity').value+' %';applyPrefs();});
     for(const [id,key] of [['large-text','largeText'],['reduce-motion','reduceMotion']]){$(id).checked=prefs[key];$(id).addEventListener('change',()=>{prefs[key]=$(id).checked;applyPrefs();});}
-    $('ambient-enabled').addEventListener('change',async()=>{try{await ambience.enable($('ambient-enabled').checked);$('ambient-status').textContent=$('ambient-enabled').checked?'Brisa y aves activadas. El ambiente se pausa durante el video.':'Sonido desactivado.';}catch(_){$('ambient-enabled').checked=false;await ambience.enable(false);$('ambient-status').textContent='El navegador no pudo activar el sonido. Puedes volver a intentarlo.';}});
+    $('ambient-enabled').addEventListener('change',async()=>{try{await ambience.enable($('ambient-enabled').checked);$('ambient-status').textContent=$('ambient-enabled').checked?'Brisa y aves activadas.':'Sonido desactivado.';}catch(_){$('ambient-enabled').checked=false;await ambience.enable(false);$('ambient-status').textContent='El navegador no pudo activar el sonido. Puedes volver a intentarlo.';}});
     $('ambient-volume').addEventListener('input',()=>{$('volume-value').textContent=$('ambient-volume').value+' %';ambience.setVolume(+$('ambient-volume').value/100);});
     document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>ambience.dispose());
 

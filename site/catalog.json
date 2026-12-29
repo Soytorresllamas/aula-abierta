@@ -1,7 +1,7 @@
 {
   "video": {
-    "title": "Promoción Valientes · SM Chile",
-    "url": "https://vimeo.com/1112098155"
+    "title": "Valientes",
+    "url": ""
   },
   "books": [
     {
@@ -178,6 +178,92 @@
       "prompt": "Elige el formato con el estudiante y revisen juntos su explicación."
     }
   ],
-  "revision": 1,
-  "updatedAt": "2026-11-24T18:28:39.648Z"
+  "guides": [
+    {
+      "id": "ideas",
+      "title": "Cuatro ideas para enseñar con Valientes",
+      "description": "Cada niña y cada niño llega al salón con una manera propia de aprender. Estas cuatro ideas orientan el trabajo de 1.º a 6.º de primaria.",
+      "sections": [
+        {
+          "heading": "El currículo, de un vistazo",
+          "text": "Los núcleos temáticos conectan lo que se aprende en cada grado con lo que viene después."
+        },
+        {
+          "heading": "Pensar como cada asignatura",
+          "text": "Cada lección pone en juego una forma de pensar propia de la asignatura."
+        },
+        {
+          "heading": "Paso a paso",
+          "text": "Las lecciones breves siguen una misma ruta. Lo aprendido en una se vuelve a usar en la siguiente."
+        },
+        {
+          "heading": "Hecho para todos",
+          "text": "Cada estudiante puede elegir cómo participar, comprender y expresar lo que aprendió."
+        }
+      ]
+    },
+    {
+      "id": "curriculo",
+      "title": "El currículo, de un vistazo",
+      "description": "Los núcleos temáticos permiten seguir el avance de 1.º a 6.º. Estos son algunos ejemplos por asignatura.",
+      "sections": [
+        {
+          "heading": "Español",
+          "text": "Comprensión lectora y expresión escrita."
+        },
+        {
+          "heading": "Matemáticas",
+          "text": "Número y sistemas de representación. Operaciones y relaciones operativas."
+        },
+        {
+          "heading": "Ciencias Naturales",
+          "text": "Sistemas biológicos y salud humana. Materia y energía."
+        },
+        {
+          "heading": "Ciencias Sociales",
+          "text": "Identidad, autonomía y toma de decisiones. Tiempo histórico y transformaciones sociales."
+        }
+      ]
+    },
+    {
+      "id": "planeacion",
+      "title": "Lo que pide la NEM, y más",
+      "description": "Valientes Primaria 2027 trabaja los contenidos y procesos de desarrollo de aprendizaje (PDA) de la Nueva Escuela Mexicana a lo largo de las lecciones de 1.º a 6.º.",
+      "sections": [
+        {
+          "heading": "Lo esencial de cada grado",
+          "text": "Español, Matemáticas, Ciencias Naturales y Ciencias Sociales. Los contenidos adicionales de SM refuerzan lo esencial de cada asignatura."
+        },
+        {
+          "heading": "Dosificación del ciclo escolar",
+          "text": "El programa se distribuye en bloques y lecciones a lo largo del ciclo escolar."
+        },
+        {
+          "heading": "Planeaciones didácticas",
+          "text": "En el entorno digital, las planeaciones siguen la dosificación de cada grado."
+        },
+        {
+          "heading": "Ruta Diversificada de Aprendizaje",
+          "text": "La guía ofrece opciones para cada lección y el entorno digital incluye materiales descargables."
+        }
+      ]
+    },
+    {
+      "id": "libro",
+      "title": "Aprender es de Valientes",
+      "description": "En Español 1 trabajamos la comprensión lectora y la expresión escrita. Sigue el hilo del papalote e imagina una historia a partir de la portada.",
+      "sections": [
+        {
+          "heading": "De Exploro a Verifico",
+          "text": "Cada lección es breve, tiene un propósito claro y termina con una comprobación. Lo que aprendes hoy te prepara para la siguiente."
+        },
+        {
+          "heading": "Distintos puntos de partida",
+          "text": "Las situaciones cotidianas, los ejemplos y los modelos de respuesta te ayudan a empezar. Para contar el final del papalote puedes ordenar tarjetas, dibujar o narrar en voz alta."
+        }
+      ]
+    }
+  ],
+  "revision": 2,
+  "updatedAt": "2026-12-29T19:52:43.078Z"
 }

@@ -19,7 +19,8 @@ function link(value,name,optional=false) {
 }
 function validateVideo(video) {
   const title=field(video?.title,'Título de video',180);
-  const url=link(video?.url,'Video');
+  const url=link(video?.url,'Video',true);
+  if(!url)return {title,url:''};
   const direct=/\.mp4$/i.test(new URL(url,'https://aula.invalid').pathname);
   const vimeo=/^https:\/\/(?:www\.)?vimeo\.com\/\d+(?:\/[a-zA-Z0-9]+)?\/?(?:\?[^#]*)?$|^https:\/\/player\.vimeo\.com\/video\/\d+\/?(?:\?[^#]*)?$/i.test(url);
   if(!direct&&!vimeo) fail(422,'El proyector admite enlaces de Vimeo y archivos MP4.');
@@ -56,6 +57,22 @@ export function mediaFiles(doc) {
     ...doc.samples.map(s=>s.url),...doc.materials.map(s=>s.url)];
   return new Set(urls.filter(u=>u?.startsWith('/media/')).map(u=>u.slice(1)));
 }
+function validateGuides(guides) {
+  const ids=new Set(['ideas','curriculo','planeacion','libro']);
+  const records=list(guides,ids.size).map(guide=>{
+    if(!ids.delete(guide?.id))fail(422,'Revisa las fichas de Valientes.');
+    const title=field(guide.title,'Título de la ficha',150);
+    const description=field(guide.description,'Introducción',1000);
+    const sections=list(guide.sections,8).map(section=>({
+      heading:field(section?.heading,'Encabezado',120),
+      text:field(section?.text,'Texto de la sección',1200)
+    }));
+    if(!sections.length)fail(422,'La ficha necesita al menos una sección.');
+    return {id:guide.id,title,description,sections};
+  });
+  if(ids.size)fail(422,'Falta una ficha del escritorio o del libro.');
+  return records;
+}
 export function validate(data) {
   if(!data||typeof data!=='object') fail(422,'El catálogo tiene un formato inválido.');
   const doc={video:validateVideo(data.video)};
@@ -80,6 +97,7 @@ export function validate(data) {
   });
   if(seen.size!==4) fail(422,'Los cuatro objetos de la banca requieren su ficha.');
   if(data.spread!=null)doc.spread=validateSpread(data.spread);
+  if(data.guides!=null)doc.guides=validateGuides(data.guides);
   return doc;
 }
 export function publicCatalogue(doc) {
