@@ -11,26 +11,25 @@
   <link rel="stylesheet" href="experience.css?v=entrada3">
   <link rel="stylesheet" href="content.css?v=entrada3">
   <link id="catalogue-endpoint" rel="preload" as="fetch" href="./catalog.json" crossorigin="anonymous">
-  <script defer src="content.js?v=github-1"></script>
+  <script defer src="content.js?v=banca1"></script>
   <script defer src="vendor/babylon.js?v=20261124-10"></script>
 
   <script defer src="lived-in.js?v=20261124-10"></script>
-  <script defer src="diversity.js?v=20261124-10"></script>
   <script defer src="exterior.js?v=20261124-10"></script>
   <script defer src="poster.js?v=20261124-10"></script>
   <script defer src="guides.js?v=1"></script>
-  <script defer src="world.js?v=guias1"></script>
+  <script defer src="world.js?v=banca1"></script>
   <script defer src="realism.js?v=20261124-10"></script>
   <script defer src="projector.js?v=guias1"></script>
   <script defer src="ambience.js?v=20261124-10"></script>
   <script defer src="story-board.js?v=1"></script>
-  <script defer src="experience.js?v=guias1"></script>
+  <script defer src="experience.js?v=banca1"></script>
   <script defer src="spread.js?v=1"></script>
   <link rel="stylesheet" href="spread.css?v=1">
   <link rel="stylesheet" href="papalote.css?v=20261126">
-  <script defer src="papalote.js?v=20261126"></script>
+  <script defer src="papalote.js?v=banca1"></script>
   <link rel="stylesheet" href="guides.css?v=1">
-  <script defer src="app.js?v=entrada3"></script>
+  <script defer src="app.js?v=banca1"></script>
   <link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="valientes.css?v=3">
@@ -45,7 +44,7 @@
     </a>
     <nav class="quick-links" aria-label="Accesos directos">
       <a id="go-teacher" href="materiales.html#escritorio">Escritorio<span> del maestro</span></a>
-      <a id="go-supports" href="materiales.html#apoyos"><span>Banca de </span>apoyos</a>
+      <a id="go-supports" hidden href="materiales.html#apoyos"><span>Banca de </span>apoyos</a>
       <a href="materiales.html#materiales"><span>Ver </span>materiales</a>
     </nav>
     <div class="header-right">
@@ -195,7 +194,7 @@
     <button class="close-button" data-close-panel="explore-dialog" aria-label="Cerrar exploración">×</button>
     <h2 id="explore-title">Explorar el aula</h2><p>Acércate a un destino o abre sus materiales desde aquí.</p>
     <div class="lesson-invitation"><div><h3>La historia del papalote</h3><p>Una miniclase de Español 1 que empieza en la portada.</p></div><button id="lesson-from-menu" class="button lesson-primary">Ir a la miniclase</button></div>
-    <div class="tour-invitation"><div><h3>Una visita de tres paradas</h3><p>Descubre el libro, los apoyos y la biblioteca a tu ritmo.</p></div><button id="start-tour" class="button primary" disabled>Iniciar visita</button></div>
+    <div class="tour-invitation"><div><h3>Una visita de tres paradas</h3><p id="tour-summary">Descubre el libro, la biblioteca y el pizarrón a tu ritmo.</p></div><button id="start-tour" class="button primary" disabled>Iniciar visita</button></div>
     <nav id="destination-list" aria-label="Materiales y lugares del aula"></nav>
     <button class="button secondary" data-close-panel="explore-dialog">Volver al aula</button>
   </dialog>
@@ -231,7 +230,7 @@
     <h2 id="lesson-title" tabindex="-1">La historia del papalote</h2>
     <div id="lesson-content"></div>
   </dialog>
-  <dialog id="pause-dialog" aria-labelledby="pause-title"><h2 id="pause-title">Controles del aula</h2><p>Mira arriba y abajo con <b>W / S</b>; gira a izquierda y derecha con <b>A / D</b>. Camina con las <b>flechas</b>.</p><p>También puedes mirar con el mouse. Si el cursor queda visible, mantén presionado y arrastra sobre el aula.</p><p>Apunta con la mira a un libro, una ficha del escritorio del maestro, los apoyos o el pizarrón. También puedes abrir los materiales desde «Explorar aula». El contorno azul indica la selección. Pulsa <b>E</b> para explorarla. <b>Escape</b> libera el cursor y pausa el recorrido. Con <b>M</b> abres el mapa y eliges un destino.</p><div class="pause-actions"><button id="resume" class="button primary">Continuar <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button id="reset" class="text-button">Volver a la entrada</button></div></dialog>
+  <dialog id="pause-dialog" aria-labelledby="pause-title"><h2 id="pause-title">Controles del aula</h2><p>Mira arriba y abajo con <b>W / S</b>; gira a izquierda y derecha con <b>A / D</b>. Camina con las <b>flechas</b>.</p><p>También puedes mirar con el mouse. Si el cursor queda visible, mantén presionado y arrastra sobre el aula.</p><p>Apunta con la mira a un libro, una ficha del escritorio del maestro<span id="help-supports" hidden>, los apoyos</span> o el pizarrón. También puedes abrir los materiales desde «Explorar aula». El contorno azul indica la selección. Pulsa <b>E</b> para explorarla. <b>Escape</b> libera el cursor y pausa el recorrido. Con <b>M</b> abres el mapa y eliges un destino.</p><div class="pause-actions"><button id="resume" class="button primary">Continuar <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button id="reset" class="text-button">Volver a la entrada</button></div></dialog>
   <div id="error" hidden role="alert"><h2>El aula necesita gráficos 3D</h2><p id="error-text">Prueba un navegador con WebGL habilitado y vuelve a cargar el aula.</p><a href="materiales.html#materiales" class="text-button">Ver materiales</a> <button onclick="location.reload()" class="button primary">Reintentar</button></div>
   <script>window.addEventListener('error',function(e){if(!window.aulaStarted){document.getElementById('error').hidden=false;document.getElementById('error-text').textContent='No se pudo preparar el aula. Comprueba tu conexión y vuelve a cargar la página.';}});</script>
 </body>

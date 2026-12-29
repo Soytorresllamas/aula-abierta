@@ -80,7 +80,11 @@
     dispose?.();dispose=null;
     if(dialog.open)dialog.close();
     body.replaceChildren();$('copied').textContent='';
-    const [route,id]=location.hash.slice(1).split('/');
+    let [route,id]=location.hash.slice(1).split('/');
+    if(!data.benchVisible && (route==='apoyos'||route==='apoyo')){
+      route='materiales';
+      history.replaceState(null,'','#materiales');
+    }
     body.dataset.route=route||'materiales';
     const mainSection=({apoyo:'apoyos',portada:'libro',papalote:'libro','doble-pagina':'libro'})[route]||route;
     const nav=[...document.querySelectorAll('.bar a[href^="#"]')];
@@ -148,10 +152,15 @@
     catch{const field=make('input');field.readOnly=true;field.value=location.href;field.setAttribute('aria-label','Enlace para copiar');$('copied').replaceChildren(field);field.focus();field.select();}
   };
   $('lesson-close').onclick=()=>dialog.close();
-  lesson=window.createKiteLesson({navigate(){},stopTour(){},writeBoard(){},openOverlay(){if(!dialog.open)dialog.showModal();},
+  const setupLesson=benchVisible=>window.createKiteLesson({benchVisible,navigate(){},stopTour(){},writeBoard(){},openOverlay(){if(!dialog.open)dialog.showModal();},
     closeOverlay(){dialog.close();},openMaterial(){location.hash='libro';}});
   window.addEventListener('hashchange',()=>render());
-  window.aulaCatalogue.pending.then(catalog=>{data=catalog;render(false);}).catch(()=>{
+  window.aulaCatalogue.pending.then(catalog=>{
+    data=catalog;
+    $('bench-link').hidden=!data.benchVisible;
+    lesson=setupLesson(data.benchVisible);
+    render(false);
+  }).catch(()=>{
     title('No se pudo cargar el catálogo');body.replaceChildren(link('Volver a intentar',location.href));
   });
 })();

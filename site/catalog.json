@@ -3,6 +3,7 @@
     "title": "Valientes",
     "url": ""
   },
+  "benchVisible": false,
   "books": [
     {
       "id": "0",
@@ -140,44 +141,7 @@
       "url": ""
     }
   ],
-  "supports": [
-    {
-      "id": "lectura",
-      "color": "#07599e",
-      "object": "Guía de lectura",
-      "title": "Leer con apoyos",
-      "description": "Combina texto, imágenes y lectura compartida según la actividad.",
-      "example": "Recorre una frase con la guía y conversa sobre su significado.",
-      "prompt": "Observa qué apoyo facilita seguir y comprender el texto."
-    },
-    {
-      "id": "pasos",
-      "color": "#007e9e",
-      "object": "Tarjetas de pasos",
-      "title": "Una consigna, paso a paso",
-      "description": "Presenta una secuencia breve con palabras e imágenes.",
-      "example": "Mira el ejemplo, realiza un paso y revisa antes de continuar.",
-      "prompt": "Ajusta la cantidad de pasos y el tiempo junto con el estudiante."
-    },
-    {
-      "id": "manos",
-      "color": "#ad0064",
-      "object": "Fichas para explorar",
-      "title": "Pensar con materiales",
-      "description": "Ofrece objetos para representar ideas y explicar relaciones.",
-      "example": "Agrupa las fichas de dos maneras y explica el criterio elegido.",
-      "prompt": "Relaciona lo construido con palabras, dibujos o símbolos."
-    },
-    {
-      "id": "expresion",
-      "color": "#07599e",
-      "object": "Opciones para responder",
-      "title": "Expresar lo aprendido",
-      "description": "Acuerda distintas maneras de mostrar el mismo aprendizaje.",
-      "example": "Cuenta, dibuja o escribe una respuesta usando un criterio común.",
-      "prompt": "Elige el formato con el estudiante y revisen juntos su explicación."
-    }
-  ],
+  "supports": [],
   "guides": [
     {
       "id": "ideas",
@@ -264,6 +228,6 @@
       ]
     }
   ],
-  "revision": 2,
-  "updatedAt": "2026-12-29T19:52:43.078Z"
+  "revision": 3,
+  "updatedAt": "2026-12-29T21:00:46.411Z"
 }

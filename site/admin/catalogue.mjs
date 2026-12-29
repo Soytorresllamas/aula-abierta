@@ -42,12 +42,12 @@ function dimension(value) {
 export function emptySpread() {
   return {title:'Doble página de Español 1',instruction:'',url:'',supportId:'',visible:false};
 }
-function validateSpread(spread) {
+function validateSpread(spread,benchVisible) {
   if(!spread || typeof spread.visible!=='boolean')fail(422,'Revisa la visibilidad de la doble página.');
   const url=link(spread.url,'Archivo de la doble página',!spread.visible);
   if(url && !/\.(?:pdf|jpe?g|png|webp)$/i.test(new URL(url,'https://aula.invalid').pathname))
     fail(422,'La doble página admite archivos PDF, JPG, PNG y WebP.');
-  const supportId=field(spread.supportId,'Apoyo de la banca',80,spread.visible);
+  const supportId=field(spread.supportId,'Apoyo de la banca',80,spread.visible && benchVisible);
   if(supportId && !supportIds.includes(supportId))fail(422,'Elige uno de los apoyos de la banca.');
   return {title:field(spread.title,'Título de la doble página',180),
     instruction:field(spread.instruction,'Consigna',2000,false),url,supportId,visible:spread.visible};
@@ -75,7 +75,8 @@ function validateGuides(guides) {
 }
 export function validate(data) {
   if(!data||typeof data!=='object') fail(422,'El catálogo tiene un formato inválido.');
-  const doc={video:validateVideo(data.video)};
+  if(data.benchVisible!==undefined && typeof data.benchVisible!=='boolean')fail(422,'Revisa la visibilidad de la banca.');
+  const doc={video:validateVideo(data.video),benchVisible:data.benchVisible===true};
   for(const group of catalogueGroups) {
     const seen=new Set();
     doc[group]=list(data[group],200).map(x=>{
@@ -96,7 +97,7 @@ export function validate(data) {
       description:field(x.description,'Descripción',2000),example:field(x.example,'Ejemplo',2000),prompt:field(x.prompt,'Consigna',2000)};
   });
   if(seen.size!==4) fail(422,'Los cuatro objetos de la banca requieren su ficha.');
-  if(data.spread!=null)doc.spread=validateSpread(data.spread);
+  if(data.spread!=null)doc.spread=validateSpread(data.spread,doc.benchVisible);
   if(data.guides!=null)doc.guides=validateGuides(data.guides);
   return doc;
 }
@@ -104,6 +105,10 @@ export function publicCatalogue(doc) {
   const view={...doc};
   for(const key of catalogueGroups) view[key]=doc[key].filter(entry=>entry.visible!==false);
   if(!doc.spread?.visible)delete view.spread;
+  if(!doc.benchVisible){
+    view.supports=[];
+    if(view.spread)view.spread={...view.spread,supportId:''};
+  }
   return view;
 }
 export function kindOf(b) {

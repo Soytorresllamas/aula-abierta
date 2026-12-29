@@ -289,6 +289,7 @@
     $('support-options').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.support===item.id)));
   }
   function openSupports(id='overview',direct=false,fromSpread=false) {
+    if(!room?.diversity)return;
     if (!fromSpread && lesson?.at('apoyos') && (direct || state.nearSupport)) { lesson.open(); return; }
     if(!ready||!room||contentOpen()||(!direct&&!state.nearSupport))return;
     if(pauseDialog.open)pauseDialog.close();
@@ -378,9 +379,10 @@
     ctx.fillStyle='#8bc8e9';
     for (const z of room.deskRows) for (const x of [-2.55,-.9,.9,2.55]) ctx.fillRect(px(x-.475),py(z+.295),.95*sx,.59*sz);
     ctx.fillStyle='#07599e';ctx.fillRect(px(.74),py(-3.04),.33*sx,.44*sz);
-    ctx.fillStyle='#ec008c';ctx.fillRect(px(-3.15),py(4.5),1.4*sx,.8*sz);
+    if(room.diversity){ctx.fillStyle='#ec008c';ctx.fillRect(px(-3.15),py(4.5),1.4*sx,.8*sz);}
     ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    const markers=[['L',.9,-3.25],['A',-2.45,4.1],['B',3.5,-3.8],['P',-.45,4.7]];
+    const markers=[['L',.9,-3.25],['B',3.5,-3.8],['P',-.45,4.7]];
+    if(room.diversity)markers.push(['A',room.diversity.position.x,room.diversity.position.z]);
     if(window.AULA_GUIDES.length)markers.push(['E',2.65,4.06]);
     if(window.AULA_VIDEO.url)markers.push(['V',1.99,4.7]);
     for(const [label,x,z] of markers){ctx.fillStyle='#07599e';ctx.beginPath();ctx.arc(px(x),py(z),11,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.fillText(label,px(x),py(z));}
@@ -413,7 +415,7 @@
     }
     const destinations={
       libro:{position:[0,1.65,-3.65],target:room.bookPosition},
-      apoyos:{position:room.diversity.approach.asArray(),target:room.diversity.position},
+      apoyos:room.diversity && {position:room.diversity.approach.asArray(),target:room.diversity.position},
       biblioteca:{position:[2.7,1.65,-4.6],target:new BABYLON.Vector3(3.544,.935,-3.8)},
       pizarron:{position:[0,1.65,3.6],target:new BABYLON.Vector3(-.45,1.96,4.798)},
       escritorio:{position:[2.605,1.65,3.23],target:new BABYLON.Vector3(2.605,.832,4.105)},
@@ -463,7 +465,7 @@
     else if(id==='proyector')openProjection();
   }
 
-  function init() {
+  function init(benchVisible) {
     if (!window.BABYLON || !BABYLON.Engine.isSupported()) throw new Error('WebGL unavailable');
     engine = new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,powerPreference:'high-performance'},true);
     resizeQuality();
@@ -476,14 +478,14 @@
     camera.minZ = .06;camera.maxZ = 70;camera.fov=.97;
     camera.inputs.clear();
     scene.activeCamera = camera;
-    room=window.buildClassroom(scene);
+    room=window.buildClassroom(scene,benchVisible);
     window.enhanceClassroom(scene,room);
     lighting=window.setupClassroomLighting(scene,camera,engine,room);
     lighting.setQuality(window.AULA_PREFS.quality);
     projection=window.createClassroomProjector(scene,camera,engine,()=>{state.active=true;clearInput();refreshUI();canvas.focus();},room,lighting);
-    experience=window.createAulaExperience({navigate,openMaterial,openOverlay,closeOverlay,toast,resizeQuality,openCatalogueBook(book){closeAllContent();openLibrary(book,true);},backToCatalogue(){closeAllContent();openOverlay($('catalogue-dialog'));}});
+    experience=window.createAulaExperience({benchVisible,navigate,openMaterial,openOverlay,closeOverlay,toast,resizeQuality,openCatalogueBook(book){closeAllContent();openLibrary(book,true);},backToCatalogue(){closeAllContent();openOverlay($('catalogue-dialog'));}});
     lesson = window.createKiteLesson({
-      navigate, openMaterial, openOverlay, closeOverlay,
+      benchVisible, navigate, openMaterial, openOverlay, closeOverlay,
       stopTour: experience.endTour,
       walk() {
         closeAllContent();
@@ -500,7 +502,7 @@
     previews=[{id:'aula',title:'El salón',action:'Entrar al salón'},
       ...experience.destinations.filter(d=>d.id!=='proyector')];
     showPreview(0);
-    scene.metadata={classroom:{deskRows:room.deskRows,obstacles:room.obstacles,bookPosition:room.bookPosition,libraryBooks:room.libraryBooks,diversityPosition:room.diversity.position,diversityApproach:room.diversity.approach,spawn:room.spawn}};
+    scene.metadata={classroom:{deskRows:room.deskRows,obstacles:room.obstacles,bookPosition:room.bookPosition,libraryBooks:room.libraryBooks,diversityPosition:room.diversity?.position,diversityApproach:room.diversity?.approach,spawn:room.spawn}};
     let count=0;
     engine.runRenderLoop(()=>{
       // There is no continuous movement in the entrance preview.
@@ -595,7 +597,7 @@
       return;
     }
     if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();keys.add(e.code);}
-    if(e.code==='KeyE'&&!e.repeat){e.preventDefault();if(!openNearbyBook())toast('Apunta al libro, a una ficha del escritorio, a la banca de apoyos o al pizarrón.');}
+    if(e.code==='KeyE'&&!e.repeat){e.preventDefault();if(!openNearbyBook())toast(room.diversity?'Apunta al libro, a una ficha del escritorio, a la banca de apoyos o al pizarrón.':'Apunta al libro, a una ficha del escritorio o al pizarrón.');}
   });
   document.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',()=>{clearInput();if(state.active)pause();});
@@ -639,6 +641,8 @@
       window.valientesGuides.bookNotes($('book-notes'),bookGuide);
     }
     window.AULA_SUPPORTS=data.supports;
+    $('go-supports').hidden=!data.benchVisible;
+    $('help-supports').hidden=!data.benchVisible;
     spread=data.spread?.visible?data.spread:null;
     supportForSpread=data.supports.find(item=>item.id===spread?.supportId);
     $('open-spread').hidden=!spread;
@@ -662,9 +666,10 @@
       $('support-options').append(button);
     });
   }
-  window.aulaCatalogue.pending.then(data=>{
+  window.aulaCatalogue.pending.then(async data=>{
     applyContent(data);
-    init();
+    if(data.benchVisible)await import('./diversity.js?v=20261124-10');
+    init(data.benchVisible);
   }).catch(error=>{
     console.error(error);
     $('error').hidden=false;

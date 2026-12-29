@@ -1,14 +1,14 @@
-import {GithubCatalogue} from './github.mjs?v=valientes2';
-import {emptySpread} from './catalogue.mjs?v=valientes2';
+import {GithubCatalogue} from './github.mjs?v=banca1';
+import {emptySpread} from './catalogue.mjs?v=banca1';
 const $=id=>document.getElementById(id);
 const specs={
  spread:{label:'Doble página de Español 1',where:'Carga la actividad, elige el apoyo de la banca y marca «Visible en el aula» para publicarla en el pupitre.',fields:[['title','Título de la actividad'],['instruction','Consigna para el grupo (opcional)','area'],['url','Archivo o enlace directo (PDF, JPG, PNG o WebP)','wide'],['supportId','Apoyo de la banca','support']]},
  guides:{label:'Escritorio y libro',where:'Las tres fichas del escritorio y la presentación de Español 1 se muestran también en la vista de materiales.',fields:[['title','Título','wide'],['description','Introducción','area']]},
  video:{label:'Video',where:'Deja el enlace vacío para ocultar la reproducción. Al publicar un video, se activará el proyector.',fields:[['title','Título'],['url','Video de Vimeo o archivo MP4','wide']]},
  samples:{label:'Muestras',where:'Se consultan al abrir el libro Valientes en el pupitre.',fields:[['title','Título'],['description','Descripción','area'],['url','Enlace o archivo (opcional)','wide']]},
- materials:{label:'Materiales didácticos',where:'Se consultan en la banca de apoyos.',fields:[['title','Título'],['description','Instrucciones o descripción','area'],['url','Enlace o archivo (opcional)','wide']]},
+ materials:{label:'Materiales didácticos',where:'Se consultan en Materiales y también en la banca cuando está visible.',fields:[['title','Título'],['description','Instrucciones o descripción','area'],['url','Enlace o archivo (opcional)','wide']]},
  books:{label:'Libros',where:'Los primeros nueve títulos visibles ocupan el librero. El catálogo muestra la colección completa.',fields:[['title','Título'],['author','Autoría'],['age','Edad sugerida'],['grade','Grado'],['theme','Tema o género'],['url','Ficha del libro (opcional)'],['asset','Portada','wide']]},
- supports:{label:'Apoyos',where:'Cada ficha corresponde a un objeto de la banca.',fields:[['object','Nombre del objeto'],['title','Título de la ficha'],['description','Descripción','area'],['example','Ejemplo en el aula','area'],['prompt','Consigna','area'],['color','Color','color']]}
+ supports:{label:'Apoyos',where:'Las cuatro fichas se conservan aunque ocultes la banca.',fields:[['object','Nombre del objeto'],['title','Título de la ficha'],['description','Descripción','area'],['example','Ejemplo en el aula','area'],['prompt','Consigna','area'],['color','Color','color']]}
 };
 const movable=['samples','materials','books'];
 const single=key=>key==='video'||key==='spread';
@@ -79,7 +79,7 @@ function nav(){
   if(key==='guides'&&!doc.guides)continue;
   const b=button(s.label,()=>{group=key;render();});
   b.setAttribute('aria-pressed',String(group===key));
-  if(!single(key)){const n=el('span',doc[key].length);n.className='badge';b.append(n);}
+  if(!single(key)){const n=el('span',key==='supports'?(doc.benchVisible?'Visible':'Oculta'):doc[key].length);n.className='badge';b.append(n);}
   $('sections').append(b);
  }
 }
@@ -155,9 +155,25 @@ function record(item,i,expanded){
  }
  return detail;
 }
+function benchSwitch(){
+ const label=el('label');label.className='bench-switch';
+ const toggle=el('input');toggle.type='checkbox';toggle.setAttribute('role','switch');
+ toggle.checked=doc.benchVisible===true;
+ const state=el('span',toggle.checked?'Visible':'Oculta');
+ state.setAttribute('aria-hidden','true');
+ label.append(toggle,'Mostrar banca de apoyos',state);
+ toggle.onchange=()=>{
+  doc.benchVisible=toggle.checked;
+  state.textContent=toggle.checked?'Visible':'Oculta';
+  changed();nav();
+ };
+ return label;
+}
 function render(openIndex){
  nav();const s=specs[group];$('section-title').textContent=s.label;$('where').textContent=s.where;
  $('add').hidden=!movable.includes(group);$('entries').replaceChildren();
+ if(group==='supports')$('entries').append(benchSwitch());
+ if(group==='spread'&&!doc.benchVisible)$('where').textContent='Carga la actividad y marca «Visible en el aula». El apoyo es opcional mientras la banca esté oculta.';
  const items=single(group)?[doc[group]]:doc[group];
  if(!items.length){const empty=el('p','Todavía no hay elementos en esta sección.');empty.className='empty';$('entries').append(empty);}
  items.forEach((x,i)=>$('entries').append(record(x,i,i===openIndex||single(group))));

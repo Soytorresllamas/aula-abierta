@@ -19,7 +19,7 @@ window.createKiteLesson = function createKiteLesson(api) {
   let draft = createDraft();
 
   function station() {
-    if (draft.step === 'bench') return 'apoyos';
+    if (draft.step === 'bench') return api.benchVisible ? 'apoyos' : 'pizarron';
     if (['place','closing'].includes(draft.step)) return 'pizarron';
     return 'libro';
   }
@@ -107,10 +107,12 @@ window.createKiteLesson = function createKiteLesson(api) {
       draft.place = select.value;
       preview.textContent = opening();
     });
-    content.append(action(walking() ? 'Caminar a la banca' : 'Continuar en la banca', () => {
+    const next=api.benchVisible ? (walking() ? 'Caminar a la banca' : 'Continuar en la banca') : 'Inventar el desenlace';
+    content.append(action(next, () => {
       draft.step = 'bench';
-      api.writeBoard([opening(), places[draft.place][1], 'En la banca, inventa cómo vuelve a volar.']);
-      nextStation();
+      api.writeBoard([opening(), places[draft.place][1], api.benchVisible ? 'En la banca, inventa cómo vuelve a volar.' : 'Inventa cómo vuelve a volar.']);
+      if(api.benchVisible)nextStation();
+      else open();
     }, true));
   }
 
@@ -241,18 +243,20 @@ window.createKiteLesson = function createKiteLesson(api) {
   }
 
   function renderBench() {
-    stationHeading('Banca de apoyos · Inventa el desenlace',opening());
+    stationHeading(api.benchVisible ? 'Banca de apoyos · Inventa el desenlace' : 'Pizarrón · Inventa el desenlace',opening());
     const choices = document.createElement('div');
     choices.className = 'kite-tools';
     choices.setAttribute('role','group');
     choices.setAttribute('aria-label','Forma de contar el desenlace');
     const work = document.createElement('section');
     work.className = 'kite-work';
-    const finish = action(walking() ? 'Caminar al pizarrón' : 'Llevar mi desenlace al pizarrón', () => {
+    const next=api.benchVisible ? (walking() ? 'Caminar al pizarrón' : 'Llevar mi desenlace al pizarrón') : 'Compartir mi historia';
+    const finish = action(next, () => {
       if (!hasEnding()) return;
       draft.step = 'closing';
       api.writeBoard([opening(),places[draft.place][1],'Comparte cómo volvió a volar el papalote.']);
-      nextStation();
+      if(api.benchVisible)nextStation();
+      else open();
     },true);
     const update = () => { finish.disabled = !hasEnding(); };
     const modes = [
@@ -316,7 +320,7 @@ window.createKiteLesson = function createKiteLesson(api) {
       draft.order.forEach(id => putText('li',cards[id],sequence));
       content.append(sequence);
     } else if (draft.mode === 'drawing') {
-      const drawing = paper('Dibujo del desenlace hecho en la banca');
+      const drawing = paper('Dibujo del desenlace');
       content.append(drawing);
       paint(drawing);
     } else putText('p','Vuelve a contar tu final al grupo. Invita a alguien a elegir el momento que más le gustó.');

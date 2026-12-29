@@ -1,5 +1,5 @@
 /* Classroom coordinates: x -4..4, z -5..5; front is +z. */
-window.buildClassroom = function (scene) {
+window.buildClassroom = function (scene,benchVisible) {
   'use strict';
   const B = BABYLON, shadowCasters = [], obstacles = [], materials = {}, deskNodes = {};
   const v = (x,y,z) => new B.Vector3(x,y,z);
@@ -239,7 +239,7 @@ window.buildClassroom = function (scene) {
   function plant(x,y,z){cylinder('maceta',x,y+.11,z,.22,.22,terracotta);for(let i=0;i<5;i++){const a=i*1.256;const o=sphere('hoja',x+Math.sin(a)*.1,y+.36,z+Math.cos(a)*.1,.14,.35,.09,leaf);o.rotation.z=Math.sin(a)*.55;}}
   plant(3.65,1.88,-3.55);plant(-3.7,1.15,2.9);
   window.addClassroomLife(scene,{deskNodes,deskRows,B,v,mat,tex,box,cylinder,rounded,tube,wood,page,teal,navy,rose,yellow,graphite,shadowCasters});
-  const diversity=window.buildDiversityBench(scene,{B,v,mat,tex,box,cylinder,rounded,tube,wood,page,graphite,shadowCasters,obstacle});
+  const diversity=benchVisible ? window.buildDiversityBench(scene,{B,v,mat,tex,box,cylinder,rounded,tube,wood,page,graphite,shadowCasters,obstacle}) : null;
   scene.meshes.forEach(mesh=>mesh.freezeWorldMatrix());
   // Original unfolded cover. Texture v=1 is image top: top/title edge lies at +z.
   const bookRoot=new B.TransformNode('Valientes Español 1',scene);bookRoot.position=v(.9,.7635,-3.25);bookRoot.setParent(deskNodes[3]);

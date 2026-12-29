@@ -8,10 +8,13 @@
   window.createAulaExperience=function(api){
     const destinations=[
       {id:'libro',mark:'L',title:'Libro Valientes',description:'Descubre cómo se trabaja una lección de Español 1.',action:'Abrir libro'},
-      {id:'apoyos',mark:'A',title:'Banca de apoyos',description:'Prueba distintas formas de aprender.',action:'Probar apoyos'},
       {id:'biblioteca',mark:'B',title:'Biblioteca',description:'Encuentra una lectura por tema o autor.',action:'Ver libros'},
       {id:'pizarron',mark:'P',title:'Pizarrón',description:'Construye el inicio de una historia.',action:'Crear historia'},
     ];
+    if(api.benchVisible){
+      destinations.splice(1,0,{id:'apoyos',mark:'A',title:'Banca de apoyos',description:'Prueba distintas formas de aprender.',action:'Probar apoyos'});
+      $('tour-summary').textContent='Descubre el libro, los apoyos y la biblioteca a tu ritmo.';
+    }
     if(window.AULA_GUIDES.length)destinations.push({id:'escritorio',mark:'E',title:'Escritorio del maestro',description:'Consulta las ideas para enseñar, el currículo y la planeación.',action:'Ver fichas'});
     if(window.AULA_VIDEO.url)destinations.push({id:'proyector',mark:'V',title:'Proyector',description:'Conoce Valientes en video.',action:'Ver video'});
     let tour=-1,activeState={active:false},projecting=false,currentSupport='lectura';

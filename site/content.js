@@ -19,6 +19,9 @@
     if (!data || !['books','samples','materials','supports'].every(key => Array.isArray(data[key]))) {
       throw new Error('Catálogo del aula incompleto.');
     }
+    // Old or incomplete catalogues must not expose a disabled station.
+    data.benchVisible=data.benchVisible===true && data.supports.length>0;
+    if(!data.benchVisible)data.supports=[];
     return data;
   }
 
